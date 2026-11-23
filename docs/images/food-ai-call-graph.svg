@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="780" viewBox="0 0 1400 780" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1400" height="780" fill="#ffffff"/>
+  <text x="700" y="36" text-anchor="middle" font-size="22" font-weight="700" fill="#111">Food AI - file.function call graph</text>
+  <text x="700" y="58" text-anchor="middle" font-size="12" fill="#555">Startup wiring (top) | Request flow (middle) | External APIs (bottom)</text>
+
+  <text x="18" y="140" font-size="11" fill="#888" transform="rotate(-90 18 140)">Startup wiring</text>
+  <text x="18" y="400" font-size="11" fill="#888" transform="rotate(-90 18 400)">Request flow</text>
+  <text x="18" y="680" font-size="11" fill="#888" transform="rotate(-90 18 680)">External APIs</text>
+
+  <rect x="60" y="80" width="220" height="90" rx="14" fill="#fff" stroke="#c9a227" stroke-width="2.5"/>
+  <text x="170" y="108" text-anchor="middle" font-size="14" font-weight="700">CaljoyApplication</text>
+  <text x="170" y="130" text-anchor="middle" font-size="11" fill="#444">@SpringBootApplication</text>
+  <text x="170" y="148" text-anchor="middle" font-size="11" fill="#444">@EnableConfigurationProperties</text>
+
+  <rect x="360" y="70" width="280" height="110" rx="14" fill="#fff" stroke="#c9a227" stroke-width="2.5"/>
+  <text x="500" y="95" text-anchor="middle" font-size="14" font-weight="700">FoodAiProperties</text>
+  <text x="500" y="116" text-anchor="middle" font-size="11" fill="#444">openaiApiKey / openaiModel</text>
+  <text x="500" y="134" text-anchor="middle" font-size="11" fill="#444">geminiApiKey / geminiModel</text>
+  <text x="500" y="155" text-anchor="middle" font-size="11" fill="#666">from app.food-ai.* / .env</text>
+
+  <rect x="720" y="80" width="260" height="90" rx="14" fill="#fff" stroke="#2f9e44" stroke-width="2.5"/>
+  <text x="850" y="108" text-anchor="middle" font-size="14" font-weight="700">FoodAiService (ctor)</text>
+  <text x="850" y="130" text-anchor="middle" font-size="11" fill="#444">new FoodCalories(...)</text>
+  <text x="850" y="148" text-anchor="middle" font-size="11" fill="#444">new FoodVision(...)</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#333"/>
+    </marker>
+  </defs>
+  <line x1="280" y1="125" x2="355" y2="125" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="318" y="118" text-anchor="middle" font-size="11" fill="#333">registers</text>
+  <line x1="640" y1="125" x2="715" y2="125" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="678" y="118" text-anchor="middle" font-size="11" fill="#333">injects props</text>
+
+  <rect x="60" y="240" width="280" height="170" rx="14" fill="#fff" stroke="#1c7ed6" stroke-width="2.5"/>
+  <text x="200" y="268" text-anchor="middle" font-size="14" font-weight="700">FoodController</text>
+  <text x="200" y="292" text-anchor="middle" font-size="12" fill="#222">POST /food/calories - estimateCalories()</text>
+  <text x="200" y="312" text-anchor="middle" font-size="12" fill="#222">POST /food/vision - analyseImage()</text>
+  <text x="200" y="332" text-anchor="middle" font-size="12" fill="#222">GET /food/health - health()</text>
+  <text x="200" y="358" text-anchor="middle" font-size="11" fill="#555">@ExceptionHandler</text>
+  <text x="200" y="376" text-anchor="middle" font-size="11" fill="#555">returns {"error": "..."}</text>
+
+  <rect x="420" y="240" width="300" height="170" rx="14" fill="#fff" stroke="#2f9e44" stroke-width="2.5"/>
+  <text x="570" y="268" text-anchor="middle" font-size="14" font-weight="700">FoodAiService</text>
+  <text x="570" y="292" text-anchor="middle" font-size="12" fill="#222">estimateCalories(items)</text>
+  <text x="570" y="312" text-anchor="middle" font-size="12" fill="#222">parseItems() / mealResponse()</text>
+  <text x="570" y="332" text-anchor="middle" font-size="12" fill="#222">analyseImage(bytes)</text>
+  <text x="570" y="360" text-anchor="middle" font-size="11" fill="#555">throws ResponseStatusException</text>
+  <text x="570" y="378" text-anchor="middle" font-size="11" fill="#555">(handled by FoodController)</text>
+
+  <line x1="340" y1="320" x2="415" y2="320" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="378" y="312" text-anchor="middle" font-size="11" fill="#333">delegates</text>
+
+  <rect x="780" y="220" width="280" height="200" rx="14" fill="#fff" stroke="#9c36b5" stroke-width="2.5"/>
+  <text x="920" y="248" text-anchor="middle" font-size="14" font-weight="700">FoodVision (Gemini)</text>
+  <text x="920" y="272" text-anchor="middle" font-size="12" fill="#222">estimate(image)</text>
+  <text x="920" y="292" text-anchor="middle" font-size="11" fill="#444">mimeType - request - post</text>
+  <text x="920" y="310" text-anchor="middle" font-size="11" fill="#444">- modelText - parse</text>
+  <text x="920" y="330" text-anchor="middle" font-size="11" fill="#444">- List of Item</text>
+  <text x="920" y="358" text-anchor="middle" font-size="11" fill="#666">buildClient [timeouts]</text>
+  <text x="920" y="390" text-anchor="middle" font-size="11" fill="#333">items - estimateList()</text>
+
+  <rect x="1100" y="220" width="260" height="200" rx="14" fill="#fff" stroke="#9c36b5" stroke-width="2.5"/>
+  <text x="1230" y="248" text-anchor="middle" font-size="14" font-weight="700">FoodCalories (OpenAI)</text>
+  <text x="1230" y="272" text-anchor="middle" font-size="12" fill="#222">estimateList(items)</text>
+  <text x="1230" y="292" text-anchor="middle" font-size="11" fill="#444">request - post - modelText</text>
+  <text x="1230" y="310" text-anchor="middle" font-size="11" fill="#444">- parse - join - clamp</text>
+  <text x="1230" y="330" text-anchor="middle" font-size="11" fill="#444">- List of Nutrition</text>
+  <text x="1230" y="358" text-anchor="middle" font-size="11" fill="#666">buildClient [timeouts]</text>
+
+  <path d="M720 300 C760 300 760 280 780 280" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="740" y="272" font-size="11" fill="#333">analyseImage</text>
+  <path d="M720 350 C900 400 1000 320 1095 310" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="860" y="370" font-size="11" fill="#333">estimateList</text>
+  <line x1="1060" y1="390" x2="1095" y2="340" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="1040" y="400" font-size="10" fill="#333">via service</text>
+
+  <line x1="850" y1="170" x2="920" y2="218" stroke="#2f9e44" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+  <line x1="900" y1="170" x2="1230" y2="218" stroke="#2f9e44" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+
+  <rect x="820" y="520" width="220" height="100" rx="14" fill="#fff" stroke="#e03131" stroke-width="2.5"/>
+  <text x="930" y="555" text-anchor="middle" font-size="14" font-weight="700">Gemini API</text>
+  <text x="930" y="578" text-anchor="middle" font-size="11" fill="#444">generateContent</text>
+  <text x="930" y="596" text-anchor="middle" font-size="11" fill="#666">x-goog-api-key</text>
+
+  <rect x="1120" y="520" width="220" height="100" rx="14" fill="#fff" stroke="#e03131" stroke-width="2.5"/>
+  <text x="1230" y="555" text-anchor="middle" font-size="14" font-weight="700">OpenAI API</text>
+  <text x="1230" y="578" text-anchor="middle" font-size="11" fill="#444">/v1/responses</text>
+  <text x="1230" y="596" text-anchor="middle" font-size="11" fill="#666">Authorization: Bearer</text>
+
+  <line x1="920" y1="420" x2="920" y2="515" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="935" y="470" font-size="11" fill="#333">post()</text>
+  <line x1="1230" y1="420" x2="1230" y2="515" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="1245" y="470" font-size="11" fill="#333">post()</text>
+
+  <rect x="60" y="520" width="14" height="14" fill="#fff" stroke="#c9a227" stroke-width="2"/>
+  <text x="82" y="532" font-size="11" fill="#333">Config / bootstrap</text>
+  <rect x="60" y="545" width="14" height="14" fill="#fff" stroke="#1c7ed6" stroke-width="2"/>
+  <text x="82" y="557" font-size="11" fill="#333">Controller</text>
+  <rect x="60" y="570" width="14" height="14" fill="#fff" stroke="#2f9e44" stroke-width="2"/>
+  <text x="82" y="582" font-size="11" fill="#333">Service</text>
+  <rect x="60" y="595" width="14" height="14" fill="#fff" stroke="#9c36b5" stroke-width="2"/>
+  <text x="82" y="607" font-size="11" fill="#333">Nutrition clients</text>
+  <rect x="60" y="620" width="14" height="14" fill="#fff" stroke="#e03131" stroke-width="2"/>
+  <text x="82" y="632" font-size="11" fill="#333">External APIs</text>
+</svg>

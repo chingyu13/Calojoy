@@ -1,0 +1,5 @@
+/* Calojoy creature (components/Creature.tsx). The motion itself is drawn frame by frame
+   in components/creatureEngine.ts; this file only sizes the SVG. */
+
+.cj-creature { display: block; flex-shrink: 0; overflow: visible; user-select: none; pointer-events: none; }
+.cj-paused { opacity: .65; transition: opacity .2s; }

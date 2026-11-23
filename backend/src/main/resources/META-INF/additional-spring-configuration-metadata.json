@@ -1,0 +1,5 @@
+{"properties": [{
+  "name": "app.cors.allowed-origin",
+  "type": "java.lang.String",
+  "description": "Specifies the origin to allow CORS."
+}]}

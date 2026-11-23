@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.vite/
+LogFood/out/
+
+*.log
+*.tsbuildinfo
+
+.DS_Store
+#.env ## share the DB and API key
+.env.local
+
+.cursor/
+_gitignore/
+
+.vscode

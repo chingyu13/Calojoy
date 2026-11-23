@@ -1,0 +1,10 @@
+# API proxy: same job as Vite's /api proxy in dev. The browser only ever talks
+# to this site, so the session cookie is first-party. Safari (every iPhone
+# browser) drops cookies set by another site like railway.app, so without
+# this, login "succeeds" but the next request is 401.
+/api/*  https://calojoy-production.up.railway.app/:splat  200
+
+# SPA fallback: React Router owns /login, /plan, /dashboard, ... so every path
+# must serve index.html instead of Netlify's 404 page. Without this, a refresh
+# or a direct link to any route but "/" 404s.
+/*  /index.html  200
