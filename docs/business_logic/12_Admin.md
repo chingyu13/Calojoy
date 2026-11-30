@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart TD
-    A[Open /admin5619] --> B[Sign in as admin]
+    A[Open /admin] --> B[Sign in as admin]
     B --> C[Stats]
     B --> D[Regroup now]
     B --> E[Send a quest]
@@ -13,7 +13,7 @@ flowchart TD
 
 ## Access
 
-- `/admin5619` shows the normal login screen with a **Username** field and no Register button or Keep me signed in box. The admin account is username `admin`; its password comes from `ADMIN_PASSWORD` (default `1234567890123`).
+- `/admin` shows the normal login screen with a **Username** field and no Register button or Keep me signed in box. The admin account is username `admin`; its password comes from `ADMIN_PASSWORD` (default `1234567890123`).
 - The backend creates the account on startup if it does not exist and marks it `users.is_admin = true`. Every `/admin/**` route needs that role; other users get 403.
 
 ## Stats (`GET /admin/stats`)

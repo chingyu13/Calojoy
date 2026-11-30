@@ -138,7 +138,7 @@ class DemoDataSeederIntegrationTest {
 
     @Test
     void existingJeannieMakesSeedANoOpEvenWithoutOtherDemoUsersOrReferences() {
-        userService.createUser(new UserRegistrationRequest("jeannie@elec.5619", "existing-password"));
+        userService.createUser(new UserRegistrationRequest("jeannie@demo.calojoy.test", "existing-password"));
         Map<String, List<Map<String, Object>>> before = databaseState();
 
         run("seed", NOON);
@@ -240,10 +240,10 @@ class DemoDataSeederIntegrationTest {
 
     private void assertDemoHistory(LocalDateTime now) {
         Set<String> emails = jdbc.queryForList(
-            "SELECT email FROM users WHERE email LIKE '%@elec.5619'", String.class).stream().collect(Collectors.toSet());
-        assertEquals(DEMO_KEYS.stream().map(key -> key + "@elec.5619").collect(Collectors.toSet()), emails);
+            "SELECT email FROM users WHERE email LIKE '%@demo.calojoy.test'", String.class).stream().collect(Collectors.toSet());
+        assertEquals(DEMO_KEYS.stream().map(key -> key + "@demo.calojoy.test").collect(Collectors.toSet()), emails);
         assertEquals(0, count("""
-            SELECT COUNT(*) FROM users u WHERE email LIKE '%@elec.5619'
+            SELECT COUNT(*) FROM users u WHERE email LIKE '%@demo.calojoy.test'
               AND (name IS NULL OR city_id IS NULL OR goal IS NULL OR latest_nutrition_at IS NULL)
             """));
         assertTrue(passwordEncoder.matches("123456", users.findById(userId("jeannie")).orElseThrow().getPassword()));
@@ -265,24 +265,24 @@ class DemoDataSeederIntegrationTest {
             "SELECT created_at FROM users WHERE user_id = ?", LocalDateTime.class, winston));
         assertEquals(22, count("""
             SELECT COUNT(*) FROM user_nutrition_target t JOIN users u ON u.user_id = t.user_id
-            WHERE u.email LIKE '%@elec.5619'
+            WHERE u.email LIKE '%@demo.calojoy.test'
             """));
         assertEquals(19, count("""
             SELECT COUNT(*) FROM users u JOIN user_nutrition_target t
               ON t.user_id = u.user_id AND t.calculated_at = u.latest_nutrition_at
-            WHERE u.email LIKE '%@elec.5619'
+            WHERE u.email LIKE '%@demo.calojoy.test'
             """));
 
         assertTrue(count("SELECT COUNT(*) FROM food_log") > 0);
         assertTrue(count("SELECT COUNT(*) FROM activity_log") > 0);
         assertEquals(0, count("""
             SELECT COUNT(*) FROM food_log f JOIN users u ON u.user_id = f.user_id
-            WHERE u.email LIKE '%@elec.5619' AND NOT EXISTS
+            WHERE u.email LIKE '%@demo.calojoy.test' AND NOT EXISTS
               (SELECT 1 FROM food_log_item i WHERE i.food_log_id = f.food_log_id)
             """));
         for (String table : List.of("food_log", "activity_log")) {
             assertEquals(0, count("SELECT COUNT(*) FROM " + table
-                + " l JOIN users u ON u.user_id = l.user_id WHERE u.email LIKE '%@elec.5619'"
+                + " l JOIN users u ON u.user_id = l.user_id WHERE u.email LIKE '%@demo.calojoy.test'"
                 + " AND (l.event_at >= ? OR l.created_at <> l.event_at OR l.updated_at <> l.event_at)", now));
         }
         assertTrue(count("SELECT COUNT(*) FROM food_log_item WHERE nutrition_source = 'DB' AND food_id IS NOT NULL") > 0);
@@ -305,7 +305,7 @@ class DemoDataSeederIntegrationTest {
         assertDemoReady(now.toLocalDate());
         assertEquals(Map.of("ACCEPTED", 14L, "PENDING", 4L, "REJECTED", 1L),
             groupedCounts("SELECT status, COUNT(*) FROM friendships f JOIN users u ON u.user_id = f.requester_id"
-                + " WHERE u.email LIKE '%@elec.5619' GROUP BY status"));
+                + " WHERE u.email LIKE '%@demo.calojoy.test' GROUP BY status"));
         assertEquals("ACCEPTED", friendshipStatus("jeannie", "kelvin"));
         assertEquals("PENDING", friendshipStatus("mrbeast", "jeannie"));
         assertEquals("REJECTED", friendshipStatus("lebron", "jordan"));
@@ -314,13 +314,13 @@ class DemoDataSeederIntegrationTest {
             LocalDateTime.class, userId("jeannie"), userId("kelvin")));
         assertEquals(0, count("""
             SELECT COUNT(*) FROM friendships f JOIN users u ON u.user_id = f.requester_id
-            WHERE u.email LIKE '%@elec.5619' AND
+            WHERE u.email LIKE '%@demo.calojoy.test' AND
               ((status = 'PENDING' AND status_update_at IS NOT NULL)
                 OR (status <> 'PENDING' AND status_update_at <> DATEADD('HOUR', 3, f.created_at)))
             """));
         assertEquals(19, count("""
             SELECT COUNT(*) FROM current_group g JOIN users u ON u.user_id = g.user_id
-            WHERE u.email LIKE '%@elec.5619' AND g.week_start_at = ?
+            WHERE u.email LIKE '%@demo.calojoy.test' AND g.week_start_at = ?
             """, now.toLocalDate().with(java.time.DayOfWeek.MONDAY).atStartOfDay()));
         assertEquals(0, count("SELECT COUNT(*) FROM (SELECT group_id FROM current_group GROUP BY group_id HAVING COUNT(*) > 5) oversized"));
     }
@@ -342,7 +342,7 @@ class DemoDataSeederIntegrationTest {
         assertEquals(today.minusDays(1), ((java.sql.Date) ongoing.get("app_last_active_date")).toLocalDate());
         // every cast avatar is one the avatar API would accept; the team keeps the default face
         List<String> avatars = jdbc.queryForList(
-            "SELECT avatar FROM users WHERE email LIKE '%@elec.5619' AND avatar IS NOT NULL", String.class);
+            "SELECT avatar FROM users WHERE email LIKE '%@demo.calojoy.test' AND avatar IS NOT NULL", String.class);
         assertEquals(15, avatars.size());
         assertTrue(avatars.stream().allMatch(a -> a.matches(
             "^(calm|curious|surprised|focused|excited|proud|tired|anxious|sad|sleepy|x[0-9a-z]{8})"
@@ -359,7 +359,7 @@ class DemoDataSeederIntegrationTest {
     private void assertStreaksAndXp(LocalDate today) {
         assertEquals(Map.of("COMPLETED", 8L, "ONGOING", 6L, "FAILED", 3L), groupedCounts("""
             SELECT s.status, COUNT(*) FROM streak_challenge s JOIN users u ON u.user_id = s.user_id
-            WHERE u.email LIKE '%@elec.5619' GROUP BY s.status
+            WHERE u.email LIKE '%@demo.calojoy.test' GROUP BY s.status
             """));
         assertEquals(8, count("SELECT COUNT(*) FROM xp_transaction WHERE source_type = 'STREAK_CHALLENGE_BONUS'"));
         assertEquals(365.0, jdbc.queryForObject("""
@@ -367,7 +367,7 @@ class DemoDataSeederIntegrationTest {
             """, Double.class));
         assertEquals(0, count("""
             SELECT COUNT(*) FROM streak_challenge s JOIN users u ON u.user_id = s.user_id
-            WHERE u.email LIKE '%@elec.5619' AND s.status = 'COMPLETED' AND NOT EXISTS
+            WHERE u.email LIKE '%@demo.calojoy.test' AND s.status = 'COMPLETED' AND NOT EXISTS
               (SELECT 1 FROM xp_transaction x WHERE x.user_id = s.user_id AND x.event_date = s.completed_at
                 AND x.source_type = 'STREAK_CHALLENGE_BONUS' AND x.food_log_id IS NULL
                 AND x.activity_log_id IS NULL AND x.points = CASE s.app_streak_target
@@ -375,7 +375,7 @@ class DemoDataSeederIntegrationTest {
             """));
         List<Map<String, Object>> challenges = jdbc.queryForList("""
             SELECT s.* FROM streak_challenge s JOIN users u ON u.user_id = s.user_id
-            WHERE u.email LIKE '%@elec.5619'
+            WHERE u.email LIKE '%@demo.calojoy.test'
             """);
         for (Map<String, Object> challenge : challenges) {
             long owner = ((Number) challenge.get("user_id")).longValue();
@@ -550,7 +550,7 @@ class DemoDataSeederIntegrationTest {
     }
 
     private List<Long> demoIds() {
-        return jdbc.queryForList("SELECT user_id FROM users WHERE email LIKE '%@elec.5619' ORDER BY user_id", Long.class);
+        return jdbc.queryForList("SELECT user_id FROM users WHERE email LIKE '%@demo.calojoy.test' ORDER BY user_id", Long.class);
     }
 
     private long userId(String username) {

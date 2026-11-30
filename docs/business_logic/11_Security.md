@@ -2,7 +2,7 @@
 
 User authentication primarily works using **Spring Security**, this way there’s no need to implement our own authentication system.
 
-First, the user has to register, which sends a `POST` request to `/users` with the email and password. Then, the user has to log in via **form login** (to `/login`), or the user can choose to use **HTTP Basic Authentication** to access a protected resource.
+First, the user registers with a `POST` request to `/user` containing an email and password. Then, the user has to log in via **form login** (to `/login`), or the user can choose to use **HTTP Basic Authentication** to access a protected resource.
 
 ![Authentication diagram](../images/spring-security.png)
 

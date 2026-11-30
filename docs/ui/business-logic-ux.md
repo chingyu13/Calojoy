@@ -1,6 +1,6 @@
 # Calojoy UI and business-rule alignment
 
-This update was based on every document in `docs/business_logic`, `docs/db/Tables_with_def.md`, and both supplied reference CSVs. It changes the existing React website; it does not replace the Spring backend or publish a separate site.
+The React frontend presents the domain rules documented in `docs/business_logic` and the data model in `docs/db/Tables_with_def.md`. Account data, logs, XP, challenges, and community features are persisted through the Spring API.
 
 ## Screen map
 
@@ -24,48 +24,46 @@ The desktop layout uses a persistent sidebar and working dashboard. Mobile uses 
 - Completed challenge rewards have a null source-log ID, are idempotent, contribute to lifetime XP and are excluded from weekly XP.
 - Legacy meals with missing macros show incomplete nutrition; unknown values are not presented as measured zeroes. Legacy activity records need explicit reference details before earning new-rule activity XP. Old per-log XP fields are retained only for compatibility and are not used for current totals.
 
-## Explicit implementation assumptions
+## Server integration
 
-These decisions fill gaps in the current documents and should be confirmed before server implementation:
+The frontend calls the authenticated Spring API through `/api`. The proxy strips
+that prefix before forwarding the request. Domain data is owned by the server;
+`frontend:mock` is a separate, explicit mode for browser-local walkthroughs.
 
-1. One ongoing challenge at a time. A challenge begins on acceptance date, and consecutive progress starts on that date.
-2. A challenge day counts on the date the add happens, not the log's event date, so backdating cannot fill a missed day. A whole day without an add fails the challenge.
-3. A completion's date is the last required active date, which is the day of the add that completes it.
-4. A duplicate activity means the same reference activity at the same event instant for the same user. The backend must enforce the final duplicate definition atomically.
-5. Nutrition uses the latest known target for an event's calendar day. The earliest known target is used when backdating before the first local snapshot. Changes later in the same day apply to that whole day. Profile saves that do not change nutrition inputs retain the existing target.
-6. Activity caps are interpreted literally as point caps in the documented formula, even where the CSV column name could also be read as a maximum measured value.
-7. Detailed challenge rules specify 15/40/100 XP and are used here. `_overview.md` still says challenge rewards require confirmation; this discrepancy remains a product decision.
+| Frontend responsibility | Backend integration |
+| --- | --- |
+| Sign in and session recovery | `/csrf`, `/login`, `/logout`, `/user` |
+| Profile and nutrition-target history | `/user/profile` and user target endpoints |
+| Food and activity logs | `/log` |
+| Photo and item-list estimation | `/food/vision`, `/food/calories` |
+| XP totals, history, and levels | `/xp` |
+| Streak acceptance, progress, and history | `/streak-challenge` |
+| Friends, requests, and activity feed | `/friendships` |
+| Shared activities and meals | `/invitations` |
+| Weekly competition | `/competition` |
+| Claimable quests | `/quests` |
+| Reference catalogues | `/references` |
 
-## Backend boundaries
+The shared API client sends CSRF headers on state changes. Server validation
+remains authoritative for ownership, duplicate logs, edit windows, XP caps, and
+challenge progress.
 
-The current controller provides accounts and profiles, but no food-log, activity-log, XP, challenge, friendship, location-list or competition APIs.
+## Interaction rules
 
-- Food, activity, XP, challenges and target history remain scoped to the account in this browser's existing local store. They are not cross-device data or authoritative competitive scores. UI banners and the profile data section disclose this.
-- Profile saves still use the existing `/users/profile` endpoint. The backend accepts free-text `location`, not the final schema's `city_id`. The city field is therefore a required text input pending the real LOCATION catalog; no fake IDs, cities or timezones have been invented.
-- Dates use the device timezone until LOCATION-backed timezone support exists. Weekly local previews use Monday as the start; actual group ranking displays the server's assigned `weekStartAt`.
-- Local row IDs and reference activity names are UI identifiers. Server integration must supply the final schema's IDs and preserve authenticated ownership.
-- AI food endpoints currently provide calories and portion estimates without macros. The user must complete missing nutrition before saving; ml are never silently treated as grams.
-- The food and activity reference JSON snapshots are generated from the supplied CSVs. Refresh them when the reference tables change.
-- Friends and ranking are deliberately unavailable by default. Their empty, loading, failure, pending, accepted and ranking views are implemented behind `VITE_COMMUNITY_ENABLED=true`. Do not enable this flag until the contract below exists.
-- No network-based community actions were executed while developing this update.
-
-## Proposed community API contract
-
-All routes are relative to the existing authenticated API base. This is a proposed frontend integration contract, not a claim that these endpoints exist.
-
-| Method and path | Contract |
-|---|---|
-| GET `/friendships` | Array of `{ id, requester: { userId, name }, receiver: { userId, name }, status }` |
-| GET `/users/search?q=…` | Array of `{ userId, name }`; exclude current user and respect account privacy |
-| POST `/friendships` | `{ receiverId }`; server rejects self and duplicate active pairs in either direction; handles contrary requests atomically |
-| POST `/friendships/:id/response` | `{ status: 'ACCEPTED' \| 'REJECTED' }`; only receiver can respond |
-| GET `/friendships/activity` | Accepted friends' non-deleted activity logs created in the last 7 days, newest first, max 30: `[{ activityLogId, friend: { userId, name }, activityName, detail1Value, detail1Unit, caloriesBurned, eventAt, createdAt }]` |
-| GET `/competition/current` | `null` while unassigned, or `{ groupId, weekStartAt, members: [{ userId, name, points }] }`; points must be server-ledger weekly sums excluding challenge bonuses |
-
-The server must also supply persistence and authorization for logging, target history, challenge evaluation and weekly assignment. UI-side checks do not substitute for server validation or database constraints. Server profile/target updates must insert the history row and update the current pointer atomically, which the current backend does not yet implement.
+- A challenge starts when accepted. Only successful food or activity additions mark an active day; backdating a log cannot fill a missed day.
+- The user can have one ongoing challenge. Completion grants 15/40/100 XP for 10/25/50 days, respectively.
+- Food and activity edits moving an event between dates recalculate XP for both dates.
+- Missing nutrition values are shown as incomplete data. AI estimates are reviewed before saving.
+- Invitations have their own acceptance and completion flow; the optional completion photo is stored by the backend.
+- The admin entry point is `/admin`, with role checks enforced on the backend's `/admin/**` routes.
 
 ## Verification
 
-`npm test` runs the business-rule regression suite using the existing TypeScript dependency and Node's test runner. It covers nutrition band boundaries, missing macros, daily bonus updates, fractional activity points and caps, cap redistribution, cross-date edits, duplicate detection, the 48-hour boundary, challenge progress, reward exclusion, ranking ties and target history.
+`npm test` covers nutrition bands, missing macros, activity caps and redistribution,
+cross-date edits, duplicate detection, the 48-hour boundary, challenge progress,
+weekly reward exclusions, ranking ties, target history, and avatar unlocks.
+`npm run build` checks TypeScript and produces the application bundle.
 
-`npm run build` checks TypeScript and creates the production build. Browser interaction/visual testing and end-to-end backend tests were not performed in this task. A local preview was opened; the existing account and profile backend is required to sign in.
+Backend API and workflow tests live in `backend/src/test/`; see the
+[backend test guide](../../backend/tests/README.md). These automated suites do
+not replace a browser walkthrough of responsive layouts, uploads, and timers.

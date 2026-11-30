@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 import com.caljoy.model.User;
 import com.caljoy.repository.UserRepository;
 
-// Creates the admin login on startup (username "admin"); signs in at /admin5619
+// Creates the admin login on startup (username "admin"); signs in at /admin
 @Component
 @ConditionalOnProperty("caljoy.admin.password")
 @ConditionalOnProperty(name = "caljoy.admin.enabled", havingValue = "true", matchIfMissing = true)

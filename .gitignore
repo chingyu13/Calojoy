@@ -18,6 +18,6 @@ _gitignore/
 .vscode/
 
 */out
-# Course deliverables (report PDF, slides, demo videos): local only
+# Local presentation archives and generated PDFs
 docs/final_doc/
 *.pdf

@@ -28,7 +28,7 @@ function RequireAuth({ children }: { children: ReactElement }) {
   const { state } = useAppStore()
   if (state.status === 'loading') return <SessionSplash />
   if (!state.authenticated) return <Navigate to="/login" replace />
-  if (state.user?.admin) return <Navigate to="/admin5619" replace />
+  if (state.user?.admin) return <Navigate to="/admin" replace />
   return children
 }
 
@@ -38,7 +38,7 @@ function RequireProfile({ children }: { children: ReactElement }) {
   if (state.status === 'loading') return <SessionSplash />
   if (!state.authenticated) return <Navigate to="/login" replace />
   // The admin account has no profile; its home is the admin panel.
-  if (state.user?.admin) return <Navigate to="/admin5619" replace />
+  if (state.user?.admin) return <Navigate to="/admin" replace />
   if (!state.onboarded) return <Navigate to="/plan" replace />
   return children
 }
@@ -57,7 +57,7 @@ function PublicOnly({ children }: { children: ReactElement }) {
   return children
 }
 
-/** /admin5619: the normal login screen, then the admin panel for the admin account. */
+/** /admin: the normal login screen, then the admin panel for the admin account. */
 function AdminRoute() {
   const { state, signOut } = useAppStore()
   if (state.status === 'loading') return <SessionSplash />
@@ -113,7 +113,8 @@ export default function App() {
       <Route path="/" element={<StartRoute />} />
       <Route path="/login" element={<PublicOnly><LoginPage /></PublicOnly>} />
       <Route path="/register" element={<PublicOnly><RegisterPage /></PublicOnly>} />
-      <Route path="/admin5619" element={<AdminRoute />} />
+      <Route path="/admin" element={<AdminRoute />} />
+      <Route path="/admin5619" element={<Navigate to="/admin" replace />} />
       <Route path="/plan" element={<RequireAuth><InitialPlanPage /></RequireAuth>} />
       {protectedRoutes.map(({ path, element }) => (
         <Route key={path} path={path} element={<RequireProfile>{element}</RequireProfile>} />

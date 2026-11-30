@@ -11,7 +11,7 @@ function errorMessage(error: unknown, fallback: string) {
   return error instanceof Error && error.message ? error.message : fallback
 }
 
-/** `admin` is the same screen at /admin5619, signing in by username. */
+/** `admin` is the same screen at /admin, signing in by username. */
 export function LoginPage({ admin = false }: { admin?: boolean }) {
   const navigate = useNavigate()
   const { signIn } = useAppStore()
@@ -40,7 +40,7 @@ export function LoginPage({ admin = false }: { admin?: boolean }) {
     setError('')
     try {
       const { onboarded } = await signIn(email, password, remember)
-      const next = admin ? '/admin5619' : onboarded ? '/home' : '/plan'
+      const next = admin ? '/admin' : onboarded ? '/home' : '/plan'
       // Let the creature jump up and smile before leaving the screen.
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         navigate(next, { replace: true })

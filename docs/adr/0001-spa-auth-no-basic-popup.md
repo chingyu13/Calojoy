@@ -1,36 +1,35 @@
-# ADR-001: Keep HTTP Basic, but without the browser's sign-in popup
+# ADR-001: Session login and HTTP Basic without browser authentication prompts
 
+- Status: Accepted
+- Date: 2026-09-21
+- Implementation: `backend/src/main/java/com/caljoy/config/CaljoySecurityConfig.java`
 
-| Date          | 2026-09-21                                                          |
-| ------------- | ------------------------------------------------------------------- |
-| Decider       | Jeannie                                                             |
-| Related Files | `backend/src/main/java/com/caljoy/config/CaljoySecurityConfig.java` |
+## Context
 
-
-## Why
-
-The React app signs in with a **session cookie** (`JSESSIONID` from `formLogin`, `POST /login`). The backend team tests the API with **HTTP Basic** (`curl -u email:password ...`), which is much easier than carrying a cookie around. We want both.
-
-With `.httpBasic(withDefaults())`, every `401` carries `WWW-Authenticate: Basic`. Browsers treat that header as "show the native Sign in dialog", so on load the app's session check (`GET /api/user`) popped the browser dialog up over the React `/login` page.
-
-The popup comes from that header, not from Basic Auth itself.
+The React application uses Spring Security form login and a session cookie.
+HTTP Basic is also supported for direct API clients. A default Basic entry point
+adds a `WWW-Authenticate: Basic` header to unauthorized responses, which causes
+browsers to show a native authentication dialog during the frontend's initial
+session check.
 
 ## Decision
 
-Keep Winston's `httpBasic` + `formLogin` setup, and change only the Basic entry point:
+Retain form login and HTTP Basic. Configure the Basic entry point to return a
+bare 401 response:
 
 ```java
 .httpBasic(basic -> basic.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
 ```
 
-`HttpStatusEntryPoint` answers a bare `401` with no `WWW-Authenticate` header. The frontend treats that as signed out and routes to `/login`.
-
-(An earlier version of this ADR removed `httpBasic` entirely. That broke `curl -u` for the backend team, so it was reverted to this smaller change.)
+The frontend treats an unauthorized session check as a signed-out state and
+renders its own login screen. Session-authenticated changes use CSRF tokens.
+Requests carrying explicit Basic credentials follow the corresponding security
+configuration.
 
 ## Consequences
 
-- Opening the app shows the React login page, never the browser dialog.
-- `curl -u email:password` works again against protected routes.
-- A wrong Basic password also gets a bare `401`, so it cannot trigger the dialog either.
-- Opening an API URL directly in the address bar (`Accept: text/html`) still redirects to Spring's default login page, same as before. The SPA never does this: its requests send `Accept: application/json` or `*/*`.
-- `BasicAuthApiTest` checks all of the above.
+- The SPA controls the sign-in experience without a native browser dialog.
+- Direct clients can continue to authenticate with HTTP Basic.
+- Invalid Basic credentials receive a 401 without an authentication challenge header.
+- Direct HTML navigation to protected API paths can still use Spring's form-login redirect behavior.
+- `BasicAuthApiTest` covers the authentication entry-point behavior.

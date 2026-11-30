@@ -9,21 +9,20 @@ The first run needs access to Maven Central to download uncached build artifacts
 Windows PowerShell:
 
 ```powershell
-.\mvnw.cmd test
+.\mvnw.cmd clean verify
 .\mvnw.cmd "-Dtest=LogServiceTest" test
 ```
 
 macOS zsh/bash:
 
 ```bash
-./mvnw test
+./mvnw clean verify
 ./mvnw '-Dtest=LogServiceTest' test
 ```
 
-The current complete suite contains 155 tests: 76 unit, 76 integration, and 3 E2E.
-Expect zero failures, errors, or skipped tests and `BUILD SUCCESS`.
-Windows runtime verification is recorded for this configuration; macOS commands
-have been reviewed statically, not executed on macOS.
+The suite covers unit behavior, repositories, API authorization and validation,
+and complete backend workflows. Expect zero failures, errors, or skipped tests
+and `BUILD SUCCESS`. Use the generated Surefire reports for the current test count.
 
 Surefire writes XML and text reports to `target/surefire-reports/`. To save test
 console output alongside them, add `-Dmaven.test.redirectTestOutputToFile=true`.
@@ -36,8 +35,9 @@ Surefire loads only `src/test/resources/application.properties`, activates the
 `test` Spring profile, and fixes the datasource to `jdbc:h2:mem:caljoy_tests` in
 one reused test JVM. Hibernate uses `create-drop` on that in-memory database;
 SQL initialization is disabled. Tests do not use `data/calojoy.mv.db`, production
-Spring configuration, PostgreSQL, or local SQL seeds. The three E2E tests replace
-`FoodAiService` with a Mockito bean and verify no interactions with it.
+Spring configuration, PostgreSQL, or local SQL seeds. Some integration suites
+use their own dedicated H2 databases. AI tests use mocked services or local
+provider transports, so the suite does not need live Gemini credentials.
 
 `test` is a Spring profile marker, not a Maven profile or a new profile file.
 For compatibility, `test -Dspring.profiles.active=local` still runs with the
@@ -65,11 +65,25 @@ test property overrides, or alternate datasource settings to this workflow.
 This configuration is test isolation for the documented commands, not a sandbox
 against arbitrary build or environment customization.
 
-## Future JaCoCo
+## Coverage
 
-No JaCoCo plugin is configured. The empty POM `argLine` property and Surefire's
-`@{argLine} -Duser.timezone=Australia/Sydney` preserve late evaluation: a future
-JaCoCo `prepare-agent` can populate the standard `argLine` property without losing
-its agent arguments. With no agent configured, the property is empty and the test
-JVM still starts. Revalidate coverage separately when JaCoCo is introduced; do not
-replace this expression with a fixed JVM argument string.
+JaCoCo runs during `./mvnw clean verify` and enforces at least **85% overall
+branch coverage**. The build fails when the threshold is missed or the expected
+coverage artifacts are absent. `./mvnw test` runs tests without the report and
+coverage-check phases.
+
+- HTML report: `target/site/jacoco/index.html`
+- XML report: `target/site/jacoco/jacoco.xml`
+- Execution data: `target/jacoco.exec`
+
+Surefire's `@{argLine} -Duser.timezone=Australia/Sydney` preserves the JaCoCo
+agent configured by `prepare-agent` and gives date-sensitive tests a consistent
+timezone.
+
+## JVM tooling
+
+Mockito uses Byte Buddy's inline mock maker. The test JVM must allow local Java
+agent attachment. An error such as `Could not initialize inline Byte Buddy mock
+maker` or `Could not self-attach to current VM` indicates a JVM or execution
+sandbox limitation; rerun in a development shell that permits attachment before
+interpreting it as a business-rule failure.

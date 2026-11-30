@@ -31,4 +31,4 @@ flowchart LR
 
 ## Explicitly unspecified in the current DB definition
 
-The schema itself does not define nutrition-balance XP, challenge-completion XP, level, or ranking formulas. The documented MVP rules supplement the schema; only the streak-challenge reward remains to be confirmed.
+The schema itself does not define nutrition-balance XP, challenge-completion XP, level, or ranking formulas. The domain rules supplement the schema. Implemented challenge rewards are 15 XP for 10 days, 40 XP for 25 days, and 100 XP for 50 days; see [Streak Challenge](./6_Active_Day__Streak.md).

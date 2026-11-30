@@ -65,7 +65,7 @@ import jakarta.persistence.EntityManager;
 @Component
 public class DemoDataSeeder implements ApplicationRunner {
 
-    static final String DOMAIN = "@elec.5619";
+    static final String DOMAIN = "@demo.calojoy.test";
     static final String PASSWORD = "123456";
 
     // Jeannie's demo: a 10-day challenge finishes today (+15 XP), plus any small log

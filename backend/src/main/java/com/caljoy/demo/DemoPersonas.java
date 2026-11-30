@@ -30,8 +30,8 @@ import com.caljoy.demo.DemoPersona.Portion;
 import com.caljoy.demo.DemoPersona.Slot;
 import com.caljoy.demo.DemoPersona.Workout;
 
-// The demo cast. Everyone signs in with <key>@elec.5619 / 123456.
-// The team accounts leave today empty so the live demo starts fresh; Jeannie is
+// The demo cast. Everyone signs in with <key>@demo.calojoy.test / 123456.
+// The walkthrough accounts leave today empty so the live demo starts fresh; Jeannie is
 // one 10-day challenge day and about 20 XP away from her next level.
 final class DemoPersonas {
 
@@ -62,7 +62,7 @@ final class DemoPersonas {
 
     static List<DemoPersona> all() {
         return List.of(
-            // ---- the team ----
+            // ---- walkthrough personas ----
             new DemoPersona("jeannie", "Jeannie", FEMALE, "2001-03-15", 163, 53, NUTRITION_BALANCE, "Sydney", 56)
                 .eats((d, date) -> 0.95, DemoPersonas::balancedWithBoba, (d, r) -> around(r, 1.0, 0.07))
                 .moves((d, date, r) -> {
