@@ -84,7 +84,7 @@ Optional backend demo accounts use `<key>@demo.calojoy.test` and password `12345
 
 The root `Dockerfile` builds the backend and runs it with the `Australia/Sydney` timezone. `GET /food/health` is the health check. PostgreSQL credentials and the AI key are supplied by the hosting environment.
 
-The hosted backend runs on Azure Container Apps (Consumption plan, scales to zero) with Neon Postgres.
+The hosted backend runs on Azure Container Apps (Consumption plan, scales to zero) with Neon Postgres. `scripts/deploy-azure.sh` builds the image, pushes it to GitHub Container Registry, and creates or updates the web app and both maintenance jobs. It reads settings from `backend/.env.azure`; copy `backend/.env.azure.example` to start. Re-run the script to redeploy.
 
 Build the frontend with `npm run build` from `frontend/` and serve `frontend/dist/`. On Netlify, `frontend/public/_redirects` proxies `/api/*` to the backend and falls back to `index.html` for client routes. Update the proxy target when deploying another backend. Leave `VITE_API_BASE_URL` unset to use this same-origin proxy.
 

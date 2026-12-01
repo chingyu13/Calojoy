@@ -6,8 +6,6 @@ Calojoy turns daily health logs into visible progress. Users can estimate a meal
 
 [Hosted application](https://calojoy.at.chingyu.site) · [Local walkthrough](#try-it-locally)
 
-Hosting check on 2026-11-30: the frontend loads, but the proxied API health endpoint returns a Railway 404. Full hosted functionality is pending backend connectivity restoration; the local walkthrough remains available.
-
 <p>
   <img src="docs/images/dashboard.jpg" alt="Calojoy daily dashboard with nutrition targets, XP, and streak progress" width="260" />
   <img src="docs/images/activity-review.jpg" alt="Activity review showing duration, estimated calories burned, and XP after the daily cap" width="260" />
@@ -107,7 +105,7 @@ Maven writes test results to `backend/target/surefire-reports/` and the coverage
 
 ## Contributors
 
-Calojoy is a team project. Original contributors: Noel Khan, Winston Wijaya, Jeannie Chang, Kelvin Yang, and Harish Lokhanta.
+Calojoy started as a student team project built with Spring Boot and React. Original contributors: Winston Wijaya, Jeannie Chang, Kelvin Yang, and Harish Lokhanta.
 
 This repository starts from the team's final version, so the original commit history is not included. In that history, Jeannie Chang (who maintains this repository) wrote 188 of the 279 commits:
 
