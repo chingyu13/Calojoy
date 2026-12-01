@@ -36,7 +36,7 @@ public class CaljoySecurityConfig {
                     .requestMatchers(HttpMethod.POST, "/user").permitAll()
                     // hands out the XSRF-TOKEN cookie before login (CsrfController)
                     .requestMatchers(HttpMethod.GET, "/csrf").permitAll()
-                    // Railway healthcheck (railway.toml); the AI routes need a session
+                    // health probe for the host; the AI routes need a session
                     .requestMatchers(HttpMethod.GET, "/food/health").permitAll()
                     // without this, any error on a permitAll route (e.g. a 409 on
                     // register) is re-dispatched to /error and answered as 401
@@ -64,7 +64,7 @@ public class CaljoySecurityConfig {
     }
 
     // The SPA reads this cookie from JavaScript, so it cannot be HttpOnly. It
-    // follows the session cookie's Secure flag (SESSION_COOKIE_SECURE on Railway).
+    // follows the session cookie's Secure flag (SESSION_COOKIE_SECURE in production).
     static CsrfTokenRepository csrfTokenRepository(boolean secure) {
         CookieCsrfTokenRepository repository = CookieCsrfTokenRepository.withHttpOnlyFalse();
         repository.setCookieCustomizer(cookie -> cookie.sameSite("Lax").secure(secure));

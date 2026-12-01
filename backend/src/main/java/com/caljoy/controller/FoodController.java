@@ -29,7 +29,7 @@ public class FoodController {
         this.foodAiService = foodAiService;
     }
 
-    /** Lightweight probe for Railway / load balancers. */
+    /** Lightweight health probe for the host and load balancers. */
     @GetMapping("/health")
     public Map<String, Object> health() {
         return Map.of("status", "ok");

@@ -82,11 +82,13 @@ Optional backend demo accounts use `<key>@demo.calojoy.test` and password `12345
 
 ## Deployment
 
-The root `Dockerfile` builds the backend and runs it with the `Australia/Sydney` timezone. `railway.toml` uses `/food/health` as its health check. PostgreSQL credentials and the AI key are supplied by the hosting environment.
+The root `Dockerfile` builds the backend and runs it with the `Australia/Sydney` timezone. `GET /food/health` is the health check. PostgreSQL credentials and the AI key are supplied by the hosting environment.
 
-Build the frontend with `npm run build` from `frontend/` and serve `frontend/dist/`. On Netlify, `frontend/public/_redirects` proxies `/api/*` to the configured Railway backend and falls back to `index.html` for client routes. Update the proxy target when deploying another backend. Leave `VITE_API_BASE_URL` unset to use this same-origin proxy.
+The hosted backend runs on Azure Container Apps (Consumption plan, scales to zero) with Neon Postgres.
 
-For Railway Serverless, enable `APP_SESSION_JDBC_ENABLED=true` so logins survive restarts. Deploy both maintenance workers before setting `APP_MAINTENANCE_SCHEDULING_ENABLED=false` on the web service:
+Build the frontend with `npm run build` from `frontend/` and serve `frontend/dist/`. On Netlify, `frontend/public/_redirects` proxies `/api/*` to the backend and falls back to `index.html` for client routes. Update the proxy target when deploying another backend. Leave `VITE_API_BASE_URL` unset to use this same-origin proxy.
+
+The web service sets `APP_SESSION_JDBC_ENABLED=true` so logins survive scale-to-zero, and `APP_MAINTENANCE_SCHEDULING_ENABLED=false` because the maintenance jobs run separately:
 
 | Worker argument | Sydney schedule | UTC cron |
 | --- | --- | --- |
@@ -94,3 +96,5 @@ For Railway Serverless, enable `APP_SESSION_JDBC_ENABLED=true` so logins survive
 | `--maintenance-job=weekly-groups` | Monday at 00:00 | `0 13,14 * * SUN` |
 
 Each worker uses the backend image, checks Sydney local time, and exits in the unused UTC slot to account for daylight saving time.
+
+A new production database needs its reference data once. Start the backend against it so Hibernate creates the tables, then load `LOCATION.sql`, `FOOD_REFERENCE.sql` and `ACTIVITY_REFERENCE.sql` from `backend/src/main/resources/sql/` and advance the `food_reference_food_id_seq` and `activity_reference_activity_id_seq` sequences to the highest ids. To add demo accounts, run once with `APP_DEMO_SEED=seed`. Seeding sends many small statements, so over a long network path it is much faster to seed a local Postgres and copy it across with `pg_dump`.

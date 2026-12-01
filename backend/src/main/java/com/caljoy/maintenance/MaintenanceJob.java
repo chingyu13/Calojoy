@@ -29,7 +29,7 @@ public enum MaintenanceJob {
 
     public boolean isDue(Instant now) {
         var sydneyTime = now.atZone(SYDNEY);
-        // Railway schedules both UTC offsets. Only the intended Sydney hour starts Spring.
+        // The scheduler runs both UTC offsets. Only the intended Sydney hour starts Spring.
         return switch (this) {
             case DAILY_CLEANUP -> sydneyTime.getHour() == 3;
             case WEEKLY_GROUPS -> sydneyTime.getDayOfWeek() == DayOfWeek.MONDAY && sydneyTime.getHour() == 0;

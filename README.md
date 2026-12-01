@@ -29,7 +29,7 @@ Hosting check on 2026-11-30: the frontend loads, but the proxied API health endp
 - **Consistent XP accounting.** Food and activity changes recalculate ledger entries, including daily caps and edits that move a log between dates. Challenge bonuses count toward lifetime XP and are excluded from weekly rankings.
 - **Session authentication across deployments.** The frontend calls a same-origin `/api` proxy, keeping session cookies first-party. Spring Security checks CSRF tokens on session-authenticated changes; JDBC sessions support backend restarts.
 - **Server-owned business rules.** Validation, authenticated ownership, soft deletion, and transaction handling live in the Spring services. The UI provides review steps and explains expired edit windows.
-- **Independent maintenance workers.** Daily cleanup and weekly grouping can run as separate scheduled jobs, allowing the web service to use Railway Serverless.
+- **Independent maintenance workers.** Daily cleanup and weekly grouping can run as separate scheduled jobs, allowing the web service to scale to zero.
 - **Automated verification.** Backend unit, repository, API, and workflow tests run against isolated H2 databases. Maven `verify` enforces at least 85% overall branch coverage; frontend tests cover scoring, nutrition boundaries, and avatar rewards.
 
 ## Architecture
@@ -50,7 +50,7 @@ flowchart LR
 | Backend | Java, Spring Boot 4, Spring Security, Spring Data JPA, Bean Validation |
 | Data | PostgreSQL; H2 for local development and tests |
 | AI | Gemini for image recognition and nutrition estimates |
-| Deployment | Docker, Railway backend and workers, Netlify frontend |
+| Deployment | Docker, Azure Container Apps (web service and scheduled jobs), Neon, Netlify frontend |
 | Verification | JUnit, Mockito, Spring Boot Test, JaCoCo, Node test runner, TypeScript |
 
 The local Vite proxy and production Netlify proxy strip `/api` before forwarding requests to Spring Boot. The browser obtains an `XSRF-TOKEN` cookie from `GET /csrf` and sends it as `X-XSRF-TOKEN` with changes. See the [authentication decision record](docs/adr/0001-spa-auth-no-basic-popup.md).

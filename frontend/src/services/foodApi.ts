@@ -63,7 +63,7 @@ async function readResponse(response: Response): Promise<FoodApiResponse> {
 
 async function requestFoodApi(path: string, init: RequestInit): Promise<FoodApiResponse> {
   try {
-    // Goes through apiClient so production uses VITE_API_BASE_URL (Railway).
+    // Goes through apiClient so production uses VITE_API_BASE_URL when set.
     return await readResponse(await apiRequest(path, init))
   } catch (error) {
     if (error instanceof ApiError && error.offline) throw new Error(SERVICE_OFFLINE_MESSAGE)
