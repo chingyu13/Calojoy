@@ -12,6 +12,8 @@ backend/data/
 .DS_Store
 .env
 .env.local
+.env.*
+!.env.*.example
 
 .cursor/
 _gitignore/
