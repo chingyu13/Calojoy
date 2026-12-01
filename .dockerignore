@@ -1,0 +1,6 @@
+# The Dockerfile only needs the backend sources; keep secrets and node_modules out of the build context.
+*
+!backend/mvnw
+!backend/.mvn
+!backend/pom.xml
+!backend/src

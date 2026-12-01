@@ -1,5 +1,6 @@
-# Build from repo root: Railway Root Directory stays "/"
-FROM eclipse-temurin:21-jdk AS build
+# Build from the repo root. The build stage runs on the native platform (the jar
+# is platform-independent), which avoids slow, flaky emulation on arm Macs.
+FROM --platform=$BUILDPLATFORM eclipse-temurin:21-jdk AS build
 WORKDIR /app
 COPY backend/mvnw .
 COPY backend/.mvn .mvn
